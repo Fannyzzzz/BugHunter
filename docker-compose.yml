@@ -1,0 +1,82 @@
+# Local development only. Host ports are bound to loopback; do not expose this stack directly.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bughunter
+      POSTGRES_PASSWORD: bughunter
+      POSTGRES_DB: bughunter
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bughunter -d bughunter"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+    command: ["bughunter", "serve", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      BUGHUNTER_DATABASE_URL: postgresql+psycopg://bughunter:bughunter@postgres:5432/bughunter
+      BUGHUNTER_REDIS_URL: redis://redis:6379/0
+      BUGHUNTER_SANDBOX_BACKEND: auto
+      BUGHUNTER_API_BASE: ${BUGHUNTER_API_BASE:-}
+      BUGHUNTER_API_KEY: ${BUGHUNTER_API_KEY:-}
+      BUGHUNTER_MODEL: ${BUGHUNTER_MODEL:-kimi-k3.1-pro}
+      BUGHUNTER_GITHUB_WEBHOOK_SECRET: ${BUGHUNTER_GITHUB_WEBHOOK_SECRET:-}
+    volumes:
+      - ./runs:/app/runs
+      - ./.cache:/app/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.service
+    command: ["bughunter", "worker"]
+    deploy:
+      replicas: 2  # Caps concurrent 2GB DockerSandbox containers for host OOM backpressure
+    environment:
+      BUGHUNTER_DATABASE_URL: postgresql+psycopg://bughunter:bughunter@postgres:5432/bughunter
+      BUGHUNTER_REDIS_URL: redis://redis:6379/0
+      BUGHUNTER_SANDBOX_BACKEND: docker
+      BUGHUNTER_API_BASE: ${BUGHUNTER_API_BASE:-}
+      BUGHUNTER_API_KEY: ${BUGHUNTER_API_KEY:-}
+      BUGHUNTER_MODEL: ${BUGHUNTER_MODEL:-kimi-k3.1-pro}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./runs:/app/runs
+      - ./.cache:/app/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  redisdata:

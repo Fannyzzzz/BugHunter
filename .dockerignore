@@ -1,0 +1,16 @@
+.git
+.venv
+.cache
+runs
+.pytest_cache
+**/__pycache__
+*.py[cod]
+*.egg-info
+.env
+.env.*
+!.env.example
+api_key.txt
+*.sqlite
+*.sqlite3
+*.db
+.DS_Store

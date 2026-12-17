@@ -1,0 +1,22 @@
+# Virtual environments & caches
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local credentials (keep the documented template)
+.env
+.env.*
+!.env.example
+api_key.txt
+
+# Runtime artifacts (curated public reports live in docs/evaluation/)
+runs/
+*.sqlite
+*.sqlite3
+*.db
+
+# OS files
+.DS_Store
