@@ -10,10 +10,6 @@
 - **异步任务平台**：FastAPI + Redis/RQ + PostgreSQL，支持幂等提交、SSE 进度流和控制台。
 - **独立黑盒评测**：在干净工作区应用模型补丁与上游测试补丁，检查 FAIL_TO_PASS 和 PASS_TO_PASS。
 
-## 架构
-
-![BugHunter 系统架构](docs/assets/architecture.png)
-
 ## 环境要求
 
 - Python **3.9+**、Git，以及 macOS/Linux 或其他兼容 POSIX 的环境；Windows 未测试。
