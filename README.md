@@ -142,4 +142,3 @@ docker compose down
 
 - 项目代码采用 [MIT License](LICENSE)。
 - 评测 Issue、提交和补丁来自公开上游数据集及开源项目，沿用其各自许可与声明，详见 [数据说明](data/README.md)。
-- CI 配置位于 [.github/workflows/ci.yml](.github/workflows/ci.yml)，会在 Python 3.9 和 3.11 上运行测试。
